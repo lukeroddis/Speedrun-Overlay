@@ -58,10 +58,30 @@
     return { segIdx: lastValidIdx, ratio: 1.0, isFinished: true, targetSec: lastTime };
   }
 
+  // Ghost pins show a short text label (the head is a square sized for 3 characters)
+  const GHOST_LABELS = Object.freeze({ wr: "WR", pb: "PB", best: "SOB", average: "AVG", worst: "WST" });
+  const MAX_LABEL_LENGTH = 3;
+
   /**
-   * Resolves ghost comparison metadata (icon, color, timestamps) with timescale mismatch defense.
+   * The label on a ghost's pin: the built-in ghosts have fixed ones; a custom comparison
+   * uses its words' initials ("Sub 1 Hour" -> "S1H"), or a one-word name's first letters.
+   * @param {string} id - Ghost id ("wr", "pb", ... or the custom comparison name)
+   * @param {string} [name] - Comparison name (defaults to the id)
+   * @returns {string} At most 3 characters, upper case
    */
-  function getGhostComparisonInfo(targetGhost, timingMethod, compDataGT, compDataRT, compTimesGT, compTimesRT) {
+  function ghostLabel(id, name) {
+    const fixed = GHOST_LABELS[String(id || "").toLowerCase()];
+    if (fixed) return fixed;
+    const words = String(name || id || "").split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+    if (words.length === 0) return "?";
+    const text = words.length === 1 ? words[0] : words.map(w => [...w][0]).join("");
+    return [...text].slice(0, MAX_LABEL_LENGTH).join("").toUpperCase();
+  }
+
+  /**
+   * Resolves ghost comparison metadata (label, icon, color, timestamps) with timescale mismatch defense.
+   */
+  function resolveGhostComparison(targetGhost, timingMethod, compDataGT, compDataRT, compTimesGT, compTimesRT) {
     if (!targetGhost || targetGhost === "off") return null;
 
     const isRT = (timingMethod === "RealTime");
@@ -144,11 +164,17 @@
     return null;
   }
 
+  function getGhostComparisonInfo(targetGhost, timingMethod, compDataGT, compDataRT, compTimesGT, compTimesRT) {
+    const info = resolveGhostComparison(targetGhost, timingMethod, compDataGT, compDataRT, compTimesGT, compTimesRT);
+    return info ? Object.assign(info, { label: ghostLabel(info.id, info.name) }) : null;
+  }
+
   // Export to namespace and window
   window.LiveSplit = window.LiveSplit || {};
   window.LiveSplit.GhostMath = {
     calculateGhostProgress,
-    getGhostComparisonInfo
+    getGhostComparisonInfo,
+    ghostLabel
   };
 
   // Backward compatibility exports

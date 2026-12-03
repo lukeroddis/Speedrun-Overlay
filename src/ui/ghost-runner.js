@@ -83,8 +83,11 @@
     m.style.removeProperty("--ghost-needle-height");
   }
 
-  // Ghost icons are emoji; race competitors carry their therun.gg avatar URL
-  function edgeIconMarkup(icon) {
+  // Comparison ghosts show their pin label as a chip; race competitors their therun.gg avatar
+  function edgeIconMarkup(icon, ghostInfo) {
+    if (ghostInfo && ghostInfo.label) {
+      return `<span class="ghost-edge-label" style="--ghost-color:${escapeHtml(ghostInfo.color || "#94a3b8")};">${escapeHtml(ghostInfo.label)}</span>`;
+    }
     return window.LiveSplit.DOMUtils.buildAvatarMarkup(icon, "🏎️", {
       imgClass: "ghost-edge-avatar",
       emojiClass: "ghost-edge-emoji"
@@ -101,7 +104,7 @@
     if (ghosts.length === 1) {
       const g = ghosts[0];
       const iconCol = g.ghostInfo.color ? `style="color:${g.ghostInfo.color};"` : "";
-      const icon = `<span id="ghost-edge-${side}-icon" ${iconCol}>${edgeIconMarkup(g.ghostInfo.icon)}</span>`;
+      const icon = `<span id="ghost-edge-${side}-icon" ${iconCol}>${edgeIconMarkup(g.ghostInfo.icon, g.ghostInfo)}</span>`;
       const val = `<span id="ghost-edge-${side}-val" style="color:${g.isAhead ? "#22c55e" : "#ef4444"};">${g.deltaStr}</span>`;
       el.innerHTML = arrowFirst
         ? `<span>${arrow}</span> ${icon} ${val}`
@@ -111,7 +114,7 @@
     const items = ghosts.map(g => {
       const col = g.isAhead ? "#22c55e" : "#ef4444";
       const iconCol = g.ghostInfo.color ? `style="color:${g.ghostInfo.color};"` : "";
-      return `<span ${iconCol}>${edgeIconMarkup(g.ghostInfo.icon)}</span> <span style="color:${col}; font-weight:700;">${g.deltaStr}</span>`;
+      return `<span ${iconCol}>${edgeIconMarkup(g.ghostInfo.icon, g.ghostInfo)}</span> <span style="color:${col}; font-weight:700;">${g.deltaStr}</span>`;
     }).join(" &nbsp;");
     el.innerHTML = arrowFirst
       ? `<span style="opacity:0.7;">${arrow}</span> ${items}`
@@ -125,7 +128,7 @@
    * @param {Function} options.getCurrentIndex
    * @param {Function} options.getLastSplitRecordedSec
    * @param {Function} options.getLastElapsedSec
-   * @param {Function} options.getGhostInfo - (ghostId) => { id, name, icon, color, times } | null
+   * @param {Function} options.getGhostInfo - (ghostId) => { id, name, label, icon, color, times } | null
    * @param {Function} options.getRaceClient
    * @param {Function} [options.getTrackWindowStart] - First split shown by the sliding track window (0 when not windowed)
    */
@@ -195,12 +198,16 @@
       const track = document.getElementById("track");
       if (!track) return null;
 
+      // Comparison ghosts wear a square text badge (WR, PB...); race entrants keep round avatars
+      const label = ghostInfo.label || window.LiveSplit.GhostMath.ghostLabel(ghostInfo.id, ghostInfo.name);
+      const markerClass = `ghost-marker ghost-labelled ghost-theme-${ghostInfo.id}`;
       if (!marker) {
         marker = document.createElement("div");
         marker.id = markerId;
-        marker.className = `ghost-marker ghost-theme-${ghostInfo.id}`;
+        marker.className = markerClass;
+        marker.style.setProperty("--ghost-color", ghostInfo.color || "#94a3b8");
         marker.innerHTML = `
-          <div class="ghost-icon-wrap"><span class="ghost-icon">${escapeHtml(ghostInfo.icon || "🏎️")}</span></div>
+          <div class="ghost-icon-wrap"><span class="ghost-icon ghost-label" data-chars="${label.length}">${escapeHtml(label)}</span></div>
           <div class="ghost-needle"></div>
           <div class="racer-tag">${ghostInfo.name ? escapeHtml(ghostInfo.name) : ""}</div>
         `;
@@ -209,9 +216,13 @@
         if (!track.contains(marker)) {
           track.appendChild(marker);
         }
-        marker.className = `ghost-marker ghost-theme-${ghostInfo.id}`;
-        const iconSpan = marker.querySelector(".ghost-icon");
-        if (iconSpan) iconSpan.innerText = ghostInfo.icon;
+        marker.className = markerClass;
+        marker.style.setProperty("--ghost-color", ghostInfo.color || "#94a3b8");
+        const labelSpan = marker.querySelector(".ghost-icon");
+        if (labelSpan && labelSpan.textContent !== label) {
+          labelSpan.textContent = label;
+          labelSpan.dataset.chars = String(label.length);
+        }
         let tag = marker.querySelector(".racer-tag");
         if (!tag) {
           tag = document.createElement("div");
