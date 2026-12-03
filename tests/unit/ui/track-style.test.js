@@ -301,6 +301,37 @@
         }
       });
 
+      it("applyStyle sets the ghost pin shape and content classes on the track component", () => {
+        const host = document.getElementById("hud-comp-track") || document.getElementById("track");
+        const origClass = host.className;
+        try {
+          let style = Object.assign({}, window.LiveSplit.TrackStyle.DEFAULT_TRACK_STYLE);
+          const engine = window.LiveSplit.TrackStyle.createTrackStyle({ getCurrentStyle: () => style });
+          engine.applyStyle();
+          assert(!host.classList.contains("ghost-pins-round") && !host.classList.contains("ghost-pins-emoji"),
+            "square text-label pins by default");
+
+          style = Object.assign({}, style, { pinShape: "round", pinContent: "emoji" });
+          engine.applyStyle();
+          assert(host.classList.contains("ghost-pins-round"), "round heads");
+          assert(host.classList.contains("ghost-pins-emoji"), "emoji heads");
+        } finally {
+          host.className = origClass;
+        }
+      });
+
+      it("the ghost pins reset restores the pin shape and content", () => {
+        withCleanTrackStyleEnv(() => {
+          let current = { pinShape: "round", pinContent: "emoji" };
+          const engine = window.LiveSplit.TrackStyle.createTrackStyle({
+            getCurrentStyle: () => current,
+            setCurrentStyle: (s) => { current = s; }
+          });
+          engine.resetStyle(window.LiveSplit.TrackStyle.WIDGET_STYLE_KEYS.ghosts);
+          assertEqual([current.pinShape, current.pinContent], ["square", "label"]);
+        });
+      });
+
       it("applyStyle sets the view-<id> class and hides the split text the view switches off", () => {
         const track = document.getElementById("track");
         const origClass = track.className;

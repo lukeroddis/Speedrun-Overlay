@@ -35,6 +35,8 @@
     ghostPinSize: 26,      // px (18 to 44)
     pinPos: "auto",        // 'auto' | 'top' | 'bottom' | 'left' | 'right' (auto: top, or the delta side when vertical)
     pinLane: true,         // boolean: reserve space beside the bar so pins never cover split text
+    pinShape: "square",    // 'square' | 'round': comparison ghost pin heads (race pins stay round avatars)
+    pinContent: "label",   // 'label' (WR, PB...) | 'emoji': what comparison ghost pin heads show
     bgOpacity: 55,         // % (0 to 95)
     bgBlur: 8,             // px (0 to 20)
     bgTitle: true,         // boolean
@@ -51,7 +53,7 @@
     currentSplit: Object.freeze(["bgCurrentSplit"]),
     track: Object.freeze(["orientation", "trackView", "viewText", "namePos", "deltaPos", "textAnchor", "nameFontSize", "deltaFontSize", "barHeight",
       "dotSize", "bgTrack"]),
-    ghosts: Object.freeze(["ghostPinLength", "ghostPinSize", "pinPos", "pinLane"])
+    ghosts: Object.freeze(["ghostPinLength", "ghostPinSize", "pinPos", "pinLane", "pinShape", "pinContent"])
   });
 
   // Pin sides map across orientations the way split names do: top <-> left, bottom <-> right
@@ -325,6 +327,10 @@
       track.classList.remove("pins-top", "pins-bottom", "pins-left", "pins-right");
       track.classList.add(`pins-${resolvePinSide(currentTrackStyle)}`);
       track.classList.toggle("pin-lane", currentTrackStyle.pinLane !== false);
+      // Ghost pin head style; on the track component so the off-screen edge pills follow it too
+      const pinStyleHost = elTrackComp || track;
+      pinStyleHost.classList.toggle("ghost-pins-round", currentTrackStyle.pinShape === "round");
+      pinStyleHost.classList.toggle("ghost-pins-emoji", currentTrackStyle.pinContent === "emoji");
       // Track view: one view-<id> class; views whose bars are the splits always keep text along them
       const view = TrackViews.getTrackView(currentTrackStyle.trackView);
       track.classList.remove(...TrackViews.VIEW_CLASSES);

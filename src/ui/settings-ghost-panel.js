@@ -1,7 +1,8 @@
 /**
  * src/ui/settings-ghost-panel.js - Ghost Runner Settings Panel
  *
- * Pin style for ghost and race pins: pin length / pinhead size sliders, pin side,
+ * Pin style for ghost and race pins: pin length / pinhead size sliders, pin side, ghost pin
+ * shape (square / round) and content (text label / emoji),
  * the pin lane and ghost opacity. Which ghosts show (and ghosts on / off) are
  * registry settings (settings-dialog-rows.js).
  */
@@ -23,6 +24,8 @@
       C.syncSlider("slider-ghost-pin-size", "val-ghost-pin-size", (style.ghostPinSize != null ? style.ghostPinSize : 26), C.formats.px);
       C.syncSlider("slider-ghost-opacity", "val-ghost-opacity", parseInt(localStorage.getItem(STORAGE_KEYS.GHOST_OPACITY) || "85", 10), C.formats.percent);
       C.syncSegmented("#ctrl-pin-pos", style.pinPos || "auto");
+      C.syncSegmented("#ctrl-pin-shape", style.pinShape === "round" ? "round" : "square");
+      C.syncSegmented("#ctrl-pin-content", style.pinContent === "emoji" ? "emoji" : "label");
       const cbLane = document.getElementById("cb-pin-lane");
       if (cbLane) cbLane.checked = style.pinLane !== false;
     }
@@ -41,6 +44,8 @@
       C.bindStyleSlider(Object.assign({ sliderId: "slider-ghost-pin-size", badgeId: "val-ghost-pin-size", prop: "ghostPinSize", format: C.formats.px }, sliderDeps));
 
       C.bindSegmented("#ctrl-pin-pos", (val) => updateStyle((style) => { style.pinPos = val; }));
+      C.bindSegmented("#ctrl-pin-shape", (val) => updateStyle((style) => { style.pinShape = val; }));
+      C.bindSegmented("#ctrl-pin-content", (val) => updateStyle((style) => { style.pinContent = val; }));
       document.getElementById("cb-pin-lane")?.addEventListener("change", (e) => {
         updateStyle((style) => { style.pinLane = e.target.checked; });
       });

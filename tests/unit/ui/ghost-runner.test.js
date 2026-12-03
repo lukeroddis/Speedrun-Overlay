@@ -30,6 +30,18 @@
       assert(el.textContent.includes("🏆"), "emoji icon kept");
       assert(el.querySelector("b") === null, "icon text is escaped");
     });
+
+    it("shows a comparison ghost's label chip, with its emoji for emoji mode", () => {
+      const el = document.createElement("div");
+      window.LiveSplit.GhostRunner.renderEdgePill(el, [
+        { ghostInfo: { id: "pb", icon: "🥈", label: "PB", color: "#cbd5e1" }, deltaStr: "+1.0", isAhead: false }
+      ], "❯", false);
+
+      const chip = el.querySelector(".ghost-edge-label");
+      assert(chip !== null, "label chip rendered");
+      assertEqual(chip.textContent, "PB");
+      assertEqual(el.querySelector(".ghost-edge-label-emoji").textContent, "🥈", "the emoji is there for emoji mode");
+    });
   });
 
   describe("Ghost Runner: ghosts on / off", () => {

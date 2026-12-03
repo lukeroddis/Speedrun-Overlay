@@ -95,6 +95,31 @@
         assertEqual(typeof bestInfo, "object");
         assertEqual(bestInfo.id, "best");
         assertEqual(bestInfo.icon, "⭐");
+        assertEqual([wrInfo.label, pbInfo.label, bestInfo.label], ["WR", "PB", "SOB"], "short pin labels");
+      });
+      it("labels ghost pins with at most 3 characters", () => {
+        const label = window.LiveSplit.GhostMath.ghostLabel;
+        assertEqual(label("average"), "AVG");
+        assertEqual(label("worst"), "WST");
+        assertEqual(label("Sub 1 Hour", "Sub 1 Hour"), "S1H", "initials of a multi-word comparison");
+        assertEqual(label("Balanced PB-Route Pace", "Balanced PB-Route Pace"), "BPR", "capped at 3");
+        assertEqual(label("speedy"), "SPE", "one word: its first letters");
+        assertEqual(label("!!"), "?", "nothing usable");
+      });
+      it("draws a comparison ghost's pin as its label badge", () => {
+        const wrInfo = window.getGhostComparisonInfo("wr");
+        const marker = window.getOrCreateGhostMarker(wrInfo);
+        const head = marker.querySelector(".ghost-label");
+        const emoji = marker.querySelector(".ghost-emoji");
+        assert(marker.classList.contains("ghost-labelled"), "labelled pin style");
+        assertEqual(head.textContent, "WR");
+        assertEqual(head.dataset.chars, "2");
+        assertEqual(emoji.textContent, "🏆", "the emoji is there for emoji mode");
+        window.getOrCreateGhostMarker(Object.assign({}, wrInfo, { label: "SOB", icon: "⭐" }));
+        assertEqual(head.textContent, "SOB", "label kept in step on reuse");
+        assertEqual(head.dataset.chars, "3");
+        assertEqual(emoji.textContent, "⭐", "emoji kept in step on reuse");
+        marker.remove();
       });
       it("detects timing method from comparison split time", () => {
         assertEqual(typeof window.detectTimingMethodFromComp, "function");
