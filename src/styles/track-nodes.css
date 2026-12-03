@@ -82,13 +82,11 @@
   color: #ffffff;
 }
 
-/* The live split's fill is neutral (--live-fill), not the cyan accent: the PB ghost pin is
-   cyan, and a cyan bar beside it read as "the PB" */
 .segment-bar-fill {
   width: 0%;
   height: 100%;
-  background: var(--live-fill);
-  box-shadow: 0 0 8px var(--live-fill-glow);
+  background: var(--node-active);
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.85);
   transition: width 0.1s linear, background 0.2s ease, box-shadow 0.2s ease;
   border-radius: calc(var(--bar-height, 6px) / 2);
 }

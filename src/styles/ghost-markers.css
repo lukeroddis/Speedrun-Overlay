@@ -115,17 +115,18 @@
   box-shadow: 0 0 6px rgba(250, 204, 21, 0.9);
 }
 
+/* PB is silver (a silver medal to WR's gold), kept apart from the cyan live split */
 .ghost-theme-pb {
-  --ghost-needle-color: #38bdf8;
-  --ghost-needle-glow: rgba(56, 189, 248, 0.9);
+  --ghost-needle-color: #cbd5e1;
+  --ghost-needle-glow: rgba(203, 213, 225, 0.85);
 }
 .ghost-theme-pb .ghost-icon-wrap {
-  border-color: #38bdf8;
-  box-shadow: 0 0 10px rgba(56, 189, 248, 0.7), 0 4px 10px rgba(0, 0, 0, 0.9);
+  border-color: #cbd5e1;
+  box-shadow: 0 0 10px rgba(203, 213, 225, 0.6), 0 4px 10px rgba(0, 0, 0, 0.9);
 }
 .ghost-theme-pb:not(.splay-right):not(.splay-left) .ghost-needle {
-  background: #38bdf8;
-  box-shadow: 0 0 6px rgba(56, 189, 248, 0.9);
+  background: #cbd5e1;
+  box-shadow: 0 0 6px rgba(203, 213, 225, 0.85);
 }
 
 .ghost-theme-best {
@@ -168,7 +169,7 @@
 }
 
 .ghost-theme-pb.compact .ghost-icon-wrap {
-  box-shadow: 0 0 6px rgba(56, 189, 248, 0.4), 0 2px 6px rgba(0, 0, 0, 0.85);
+  box-shadow: 0 0 6px rgba(203, 213, 225, 0.4), 0 2px 6px rgba(0, 0, 0, 0.85);
 }
 .ghost-theme-best.compact .ghost-icon-wrap {
   box-shadow: 0 0 6px rgba(234, 179, 8, 0.4), 0 2px 6px rgba(0, 0, 0, 0.85);
@@ -207,7 +208,36 @@
   box-shadow: 0 0 5px var(--ghost-needle-glow, rgba(250, 204, 21, 0.4)), 0 2px 6px rgba(0, 0, 0, 0.85);
 }
 
-/* The same label as a chip in the off-screen edge pills */
+/* Each head carries both a label and an emoji; the track style's pinContent picks one
+   (ghost-pins-emoji, on the track component). Emoji heads are dark with a coloured ring. */
+.ghost-marker.ghost-labelled .ghost-emoji,
+.ghost-pins-emoji .ghost-marker.ghost-labelled .ghost-label {
+  display: none;
+}
+.ghost-pins-emoji .ghost-marker.ghost-labelled .ghost-emoji {
+  display: inline;
+}
+.ghost-pins-emoji .ghost-marker.ghost-labelled .ghost-icon-wrap {
+  background: rgba(15, 23, 42, 0.95);
+  border-color: var(--ghost-color, #94a3b8);
+}
+
+/* pinShape "round": circular heads, like race pins (3-letter labels shrink to fit) */
+.ghost-pins-round .ghost-marker.ghost-labelled .ghost-icon-wrap {
+  border-radius: 50%;
+}
+.ghost-pins-round .ghost-marker.ghost-labelled .ghost-label[data-chars="3"] {
+  font-size: calc(var(--ghost-pin-size, 26px) * 0.29);
+}
+
+/* The same label as a chip in the off-screen edge pills (or the emoji, per pinContent) */
+.ghost-edge-label-emoji,
+.ghost-pins-emoji .ghost-edge-label {
+  display: none;
+}
+.ghost-pins-emoji .ghost-edge-label-emoji {
+  display: inline;
+}
 .ghost-edge-label {
   display: inline-block;
   padding: 1px 4px;
@@ -303,9 +333,9 @@
   border-color: #facc15;
 }
 .sr-row[data-setting="ghosts"] button[data-option="pb"].sr-on {
-  background: #38bdf8;
+  background: #cbd5e1;
   color: #0f172a;
-  border-color: #38bdf8;
+  border-color: #cbd5e1;
 }
 .sr-row[data-setting="ghosts"] button[data-option="best"].sr-on {
   background: #eab308;

@@ -126,7 +126,7 @@
 
     // 2. Personal Best (pb)
     if (lowGhost === "pb" || lowGhost === "personal best") {
-      return { id: "pb", name: "Personal Best", icon: "🥈", color: "#38bdf8", times: sanitizeUtil(compData["Personal Best"] || fallbackTimes, fallbackTimes) };
+      return { id: "pb", name: "Personal Best", icon: "🥈", color: "#cbd5e1", times: sanitizeUtil(compData["Personal Best"] || fallbackTimes, fallbackTimes) };
     }
 
     // 3. Best Segments (best)

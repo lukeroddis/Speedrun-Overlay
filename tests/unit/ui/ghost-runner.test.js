@@ -31,16 +31,16 @@
       assert(el.querySelector("b") === null, "icon text is escaped");
     });
 
-    it("shows a comparison ghost's label chip in place of its emoji", () => {
+    it("shows a comparison ghost's label chip, with its emoji for emoji mode", () => {
       const el = document.createElement("div");
       window.LiveSplit.GhostRunner.renderEdgePill(el, [
-        { ghostInfo: { id: "pb", icon: "🥈", label: "PB", color: "#38bdf8" }, deltaStr: "+1.0", isAhead: false }
+        { ghostInfo: { id: "pb", icon: "🥈", label: "PB", color: "#cbd5e1" }, deltaStr: "+1.0", isAhead: false }
       ], "❯", false);
 
       const chip = el.querySelector(".ghost-edge-label");
       assert(chip !== null, "label chip rendered");
       assertEqual(chip.textContent, "PB");
-      assert(!el.textContent.includes("🥈"), "emoji replaced by the label");
+      assertEqual(el.querySelector(".ghost-edge-label-emoji").textContent, "🥈", "the emoji is there for emoji mode");
     });
   });
 

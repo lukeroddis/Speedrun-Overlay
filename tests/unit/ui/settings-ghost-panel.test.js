@@ -1,6 +1,7 @@
 /**
  * tests/unit/ui/settings-ghost-panel.test.js
- * LiveSplit.SettingsGhostPanel: pin style (length / pinhead size sliders, pin side, lane) and
+ * LiveSplit.SettingsGhostPanel: pin style (length / pinhead size sliders, pin side, shape,
+ * content, lane) and
  * ghost opacity. Which ghosts show is a registry setting (settings-dialog-rows spec).
  */
 
@@ -18,6 +19,14 @@
       <button class="seg-btn" data-val="auto"></button>
       <button class="seg-btn" data-val="top"></button>
       <button class="seg-btn" data-val="bottom"></button>
+    </div>
+    <div class="segmented-control" id="ctrl-pin-shape">
+      <button class="seg-btn" data-val="square"></button>
+      <button class="seg-btn" data-val="round"></button>
+    </div>
+    <div class="segmented-control" id="ctrl-pin-content">
+      <button class="seg-btn" data-val="label"></button>
+      <button class="seg-btn" data-val="emoji"></button>
     </div>
     <input type="checkbox" id="cb-pin-lane">`;
 
@@ -77,6 +86,23 @@
       panel.sync(style);
       assert(seg("bottom").classList.contains("active") && !seg("auto").classList.contains("active"), "sync shows the chosen side");
       assertEqual(lane.checked, false);
+    }));
+
+    it("pin shape and content controls sync from and write to the track style", () => withPanel(({ dom, panel, log, style }) => {
+      const seg = (ctrl, val) => dom.root.querySelector(`#${ctrl} [data-val="${val}"]`);
+      panel.sync(style);
+      assert(seg("ctrl-pin-shape", "square").classList.contains("active"), "older styles show Square");
+      assert(seg("ctrl-pin-content", "label").classList.contains("active"), "older styles show Text");
+
+      panel.bind();
+      seg("ctrl-pin-shape", "round").click();
+      seg("ctrl-pin-content", "emoji").click();
+      assertEqual([style.pinShape, style.pinContent], ["round", "emoji"]);
+      assertEqual([log.applied, log.saved], [2, 2], "each change applies and saves");
+
+      panel.sync(style);
+      assert(seg("ctrl-pin-shape", "round").classList.contains("active") && !seg("ctrl-pin-shape", "square").classList.contains("active"));
+      assert(seg("ctrl-pin-content", "emoji").classList.contains("active"));
     }));
 
     it("opacity previews live and persists on change", () => withPanel(({ dom, panel, log }) => {

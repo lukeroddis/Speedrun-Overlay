@@ -83,10 +83,12 @@
     m.style.removeProperty("--ghost-needle-height");
   }
 
-  // Comparison ghosts show their pin label as a chip; race competitors their therun.gg avatar
+  // Comparison ghosts show their pin label as a chip and their emoji (the track style's
+  // pinContent picks which is visible, ghost-markers.css); race competitors their therun.gg avatar
   function edgeIconMarkup(icon, ghostInfo) {
     if (ghostInfo && ghostInfo.label) {
-      return `<span class="ghost-edge-label" style="--ghost-color:${escapeHtml(ghostInfo.color || "#94a3b8")};">${escapeHtml(ghostInfo.label)}</span>`;
+      return `<span class="ghost-edge-label" style="--ghost-color:${escapeHtml(ghostInfo.color || "#94a3b8")};">${escapeHtml(ghostInfo.label)}</span>` +
+        `<span class="ghost-edge-emoji ghost-edge-label-emoji">${escapeHtml(icon || "🏎️")}</span>`;
     }
     return window.LiveSplit.DOMUtils.buildAvatarMarkup(icon, "🏎️", {
       imgClass: "ghost-edge-avatar",
@@ -198,7 +200,9 @@
       const track = document.getElementById("track");
       if (!track) return null;
 
-      // Comparison ghosts wear a square text badge (WR, PB...); race entrants keep round avatars
+      // Comparison ghost heads carry both a text label (WR, PB...) and an emoji; the track style's
+      // pinShape / pinContent pick the shape and which one shows. Race entrants keep round avatars
+      const icon = ghostInfo.icon || "🏎️";
       const label = ghostInfo.label || window.LiveSplit.GhostMath.ghostLabel(ghostInfo.id, ghostInfo.name);
       const markerClass = `ghost-marker ghost-labelled ghost-theme-${ghostInfo.id}`;
       if (!marker) {
@@ -207,7 +211,7 @@
         marker.className = markerClass;
         marker.style.setProperty("--ghost-color", ghostInfo.color || "#94a3b8");
         marker.innerHTML = `
-          <div class="ghost-icon-wrap"><span class="ghost-icon ghost-label" data-chars="${label.length}">${escapeHtml(label)}</span></div>
+          <div class="ghost-icon-wrap"><span class="ghost-icon ghost-label" data-chars="${label.length}">${escapeHtml(label)}</span><span class="ghost-icon ghost-emoji">${escapeHtml(icon)}</span></div>
           <div class="ghost-needle"></div>
           <div class="racer-tag">${ghostInfo.name ? escapeHtml(ghostInfo.name) : ""}</div>
         `;
@@ -218,11 +222,13 @@
         }
         marker.className = markerClass;
         marker.style.setProperty("--ghost-color", ghostInfo.color || "#94a3b8");
-        const labelSpan = marker.querySelector(".ghost-icon");
+        const labelSpan = marker.querySelector(".ghost-label");
         if (labelSpan && labelSpan.textContent !== label) {
           labelSpan.textContent = label;
           labelSpan.dataset.chars = String(label.length);
         }
+        const emojiSpan = marker.querySelector(".ghost-emoji");
+        if (emojiSpan && emojiSpan.textContent !== icon) emojiSpan.textContent = icon;
         let tag = marker.querySelector(".racer-tag");
         if (!tag) {
           tag = document.createElement("div");

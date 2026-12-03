@@ -109,13 +109,16 @@
       it("draws a comparison ghost's pin as its label badge", () => {
         const wrInfo = window.getGhostComparisonInfo("wr");
         const marker = window.getOrCreateGhostMarker(wrInfo);
-        const head = marker.querySelector(".ghost-icon");
+        const head = marker.querySelector(".ghost-label");
+        const emoji = marker.querySelector(".ghost-emoji");
         assert(marker.classList.contains("ghost-labelled"), "labelled pin style");
         assertEqual(head.textContent, "WR");
         assertEqual(head.dataset.chars, "2");
-        window.getOrCreateGhostMarker(Object.assign({}, wrInfo, { label: "SOB" }));
+        assertEqual(emoji.textContent, "🏆", "the emoji is there for emoji mode");
+        window.getOrCreateGhostMarker(Object.assign({}, wrInfo, { label: "SOB", icon: "⭐" }));
         assertEqual(head.textContent, "SOB", "label kept in step on reuse");
         assertEqual(head.dataset.chars, "3");
+        assertEqual(emoji.textContent, "⭐", "emoji kept in step on reuse");
         marker.remove();
       });
       it("detects timing method from comparison split time", () => {
